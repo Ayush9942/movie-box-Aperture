@@ -18,6 +18,7 @@ from config import (
     REQUEST_TIMEOUT,
     STREAM_CACHE_TTL,
 )
+from nsfw import is_nsfw_raw
 
 _client: httpx.AsyncClient | None = None
 _bearer_tokens: dict[str, str] = {}
@@ -278,7 +279,9 @@ def normalize_subject(sub: dict) -> dict:
         "release_date": sub.get("releaseDate", ""),
         "year": (sub.get("releaseDate") or "")[:4],
         "rating": sub.get("imdbRatingValue", ""),
+        "content_rating": sub.get("contentRating", ""),
         "genre": sub.get("genre", ""),
         "badge": sub.get("corner", ""),
         "description": sub.get("description", ""),
+        "is_nsfw": is_nsfw_raw(sub),
     }
