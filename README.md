@@ -1,4 +1,4 @@
-# Aperture Media API
+# Movie Box Aperture
 
 Stateless FastAPI media gateway for discovering movies, TV shows, and anime series with mirror failover, bearer token auto-refresh, metadata, subtitle tracks, and stream resolution.
 

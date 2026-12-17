@@ -16,7 +16,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Aperture Media API",
+    title="Movie Box Aperture",
     description="Stateless REST API for movies, TV shows, anime series, metadata, captions, and stream resolution.",
     version=API_VERSION,
     lifespan=lifespan,
