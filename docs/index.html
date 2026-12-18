@@ -135,7 +135,7 @@
 <body>
   <aside>
     <div class="logo"><span class="logo-badge"></span> Movie Box Aperture</div>
-    <div class="version">v1.1.0 • FastAPI REST Gateway</div>
+    <div class="version">v2.0.0 • Hono + TypeScript Gateway</div>
 
     <div class="nav-group">
       <div class="nav-label">Architecture</div>
@@ -180,26 +180,27 @@
   <main>
     <div class="hero" id="overview">
       <div class="pill-row">
-        <span class="pill">Stateless FastAPI</span>
+        <span class="pill">Hono + TypeScript</span>
+        <span class="pill">Node • Bun • Cloudflare Workers</span>
         <span class="pill">7-Mirror Failover</span>
         <span class="pill">Stale-While-Revalidate Cache</span>
         <span class="pill">NSFW Opt-In (?nsfw=true)</span>
       </div>
       <h1>Movie Box Aperture API</h1>
       <p class="lead">
-        A fast, stateless Python FastAPI gateway that unifies Movies, TV Shows, K-Dramas, C-Dramas, Short TV,
+        A high-speed, stateless TypeScript &amp; Hono gateway that unifies Movies, TV Shows, K-Dramas, C-Dramas, Short TV,
         Anime &amp; Anime Series, Music, Documentaries, Live Sports, Search, Metadata, Subtitles, and Direct Streams
-        behind one clean REST surface.
+        — deployable on Cloudflare Workers, Bun, or Node.js.
       </p>
     </div>
 
     <section id="how-it-works">
       <h2>How the API Works Under the Hood</h2>
-      <p>Every request flows through a lightweight 5-stage pipeline in <code>upstream.py</code>:</p>
+      <p>Every request flows through a lightweight 5-stage pipeline in <code>src/upstream.ts</code>:</p>
       <div class="card-grid">
         <div class="card">
           <h3>1. Startup Pre-Warm</h3>
-          <p>On boot, <code>main.py</code> warms the <code>/home</code> feed and bearer token in the background so the first user request returns immediately.</p>
+          <p>On boot, <code>src/index.ts</code> warms the <code>/home</code> feed and bearer token in the background so the first user request returns immediately.</p>
         </div>
         <div class="card">
           <h3>2. Token Auto-Rotation</h3>
@@ -207,19 +208,20 @@
         </div>
         <div class="card">
           <h3>3. 7-Host Circuit Breaker</h3>
-          <p>Requests cycle across 7 mirrors with <code>4s</code> connect / <code>8s</code> read timeouts. Failing mirrors enter a 60s cooldown automatically.</p>
+          <p>Native <code>fetch()</code> cycles across 7 mirrors with an <code>8s</code> <code>AbortSignal.timeout</code>. Failing mirrors enter a 60s cooldown automatically.</p>
         </div>
         <div class="card">
           <h3>4. Stale-While-Revalidate</h3>
           <p>Home feeds are cached for <code>300s</code> (fresh) and <code>1800s</code> (stale). Stale hits return in &lt;5ms while refreshing in the background.</p>
         </div>
       </div>
-      <pre>Client ──▶ FastAPI Route ──▶ NSFW Filter (?nsfw=false|true)
+      <pre>Client ──▶ Hono Route ──▶ NSFW Filter (?nsfw=false|true)
                 │
                 ▼
-         upstream.bff_request()
+         upstream.bffRequest()
            ├─ Stale-While-Revalidate Home Cache (300s / 1800s)
-           ├─ Stream Resolution Cache (30s)
+           ├─ movieboxhd.net __NUXT_DATA__ SSR Fallback
+           ├─ Stream Resolution Cache (30s) + Web ReadableStream Proxy
            └─ 7-Mirror Failover + Bearer Token Auto-Rotation</pre>
     </section>
 
