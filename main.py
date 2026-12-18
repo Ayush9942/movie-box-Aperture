@@ -1,16 +1,19 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 import upstream
-from config import API_VERSION, BIND_HOST, PORT
+from config import API_VERSION, BIND_HOST, DEFAULT_HOST, PORT
 from routes import catalog, home, search, stream
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     upstream.init_client()
+    # Pre-warm home feed & bearer token in background so first /home request is instant
+    asyncio.create_task(upstream._background_refresh_home(DEFAULT_HOST))
     yield
     await upstream.close_client()
 

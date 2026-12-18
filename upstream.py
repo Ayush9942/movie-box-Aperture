@@ -9,10 +9,12 @@ from fastapi import HTTPException
 
 from config import (
     API_BASE,
+    CONNECT_TIMEOUT,
     DEFAULT_HEADERS,
     DEFAULT_HOST,
     DOMAIN_TTL,
     HOME_CACHE_TTL,
+    HOME_STALE_TTL,
     KNOWN_HOSTS,
     PLAYER_HEADERS,
     REQUEST_TIMEOUT,
@@ -23,7 +25,8 @@ from nsfw import is_nsfw_raw
 _client: httpx.AsyncClient | None = None
 _bearer_tokens: dict[str, str] = {}
 _bearer_lock = asyncio.Lock()
-_home_cache: dict[str, tuple[list[dict], float]] = {}
+_home_cache: dict[str, tuple[list[dict], float, float]] = {}  # host -> (ops, fresh_until, stale_until)
+_home_refreshing: set[str] = set()
 _stream_cache: dict[tuple[str, str, int, int], tuple[dict, float]] = {}
 _domain_cache: dict[str, Any] = {"value": None, "expires": 0.0}
 _host_failures: dict[str, tuple[int, float]] = {}
@@ -32,7 +35,9 @@ _host_failures: dict[str, tuple[int, float]] = {}
 def init_client() -> None:
     global _client
     if _client is None:
-        _client = httpx.AsyncClient(timeout=REQUEST_TIMEOUT, follow_redirects=True)
+        timeout = httpx.Timeout(REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT)
+        limits = httpx.Limits(max_connections=100, max_keepalive_connections=25)
+        _client = httpx.AsyncClient(timeout=timeout, limits=limits, follow_redirects=True)
 
 
 async def close_client() -> None:
@@ -125,7 +130,9 @@ async def bff_request(
     last_err = "unknown"
 
     for host in ordered_hosts(preferred_host):
-        token = await get_bearer_token(host)
+        # /home itself returns x-user token, so avoid a duplicate /home round-trip
+        is_home_call = path.split("?", 1)[0] == "/home"
+        token = _bearer_tokens.get(host, "") if is_home_call else await get_bearer_token(host)
         headers = {
             **DEFAULT_HEADERS,
             "Referer": f"https://{host}/",
@@ -177,15 +184,38 @@ async def bff_request(
     raise HTTPException(status_code=502, detail=f"All upstream hosts failed ({last_err})")
 
 
-async def get_home_operating_list(host: str = DEFAULT_HOST) -> list[dict]:
-    now = time.time()
-    cached = _home_cache.get(host)
-    if cached and now < cached[1]:
-        return cached[0]
+async def _refresh_home_cache(host: str) -> list[dict]:
     data = await bff_request("/home", preferred_host=host)
     ops = data.get("data", {}).get("operatingList", []) or []
-    _home_cache[host] = (ops, now + HOME_CACHE_TTL)
+    now = time.time()
+    _home_cache[host] = (ops, now + HOME_CACHE_TTL, now + HOME_STALE_TTL)
     return ops
+
+
+async def _background_refresh_home(host: str) -> None:
+    if host in _home_refreshing:
+        return
+    _home_refreshing.add(host)
+    try:
+        await _refresh_home_cache(host)
+    except Exception:
+        pass
+    finally:
+        _home_refreshing.discard(host)
+
+
+async def get_home_operating_list(host: str = DEFAULT_HOST) -> list[dict]:
+    """Return cached home operatingList with stale-while-revalidate for instant responses."""
+    now = time.time()
+    cached = _home_cache.get(host)
+    if cached:
+        ops, fresh_until, stale_until = cached
+        if now < fresh_until:
+            return ops
+        if now < stale_until:
+            asyncio.create_task(_background_refresh_home(host))
+            return ops
+    return await _refresh_home_cache(host)
 
 
 async def get_player_domain(force_refresh: bool = False) -> str:

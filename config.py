@@ -4,9 +4,11 @@ API_VERSION = "1.1.0"
 
 PORT = int(os.environ.get("PORT", "8000"))
 BIND_HOST = os.environ.get("BIND_HOST", "0.0.0.0")
-REQUEST_TIMEOUT = float(os.environ.get("REQUEST_TIMEOUT", "25"))
+REQUEST_TIMEOUT = float(os.environ.get("REQUEST_TIMEOUT", "8"))
+CONNECT_TIMEOUT = float(os.environ.get("CONNECT_TIMEOUT", "4"))
 DOMAIN_TTL = int(os.environ.get("DOMAIN_TTL", "300"))
 HOME_CACHE_TTL = float(os.environ.get("HOME_CACHE_TTL", "300"))
+HOME_STALE_TTL = float(os.environ.get("HOME_STALE_TTL", "1800"))
 STREAM_CACHE_TTL = float(os.environ.get("STREAM_CACHE_TTL", "30"))
 
 # Global default for NSFW content when ?nsfw= is omitted (false = safe by default)
