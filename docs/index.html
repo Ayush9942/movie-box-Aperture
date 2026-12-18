@@ -1,26 +1,333 @@
-<!doctype html>
-<html>
-  <head>
-    <title>Movie Box Aperture — API Documentation</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
-    <script type="text/javascript">
-      Scalar.createApiReference('#app', {
-        isEditable: false,
-        layout: 'modern',
-        darkMode: true,
-        theme: 'deepSpace',
-        metaData: {
-          applicationName: 'Movie Box Aperture',
-          description:
-            'All-in-one entertainment REST API for Movies, TV Shows, Dramas, Anime Series, Live Sports, Music, Documentaries, and Direct Streaming with user-controlled NSFW filtering.'
-        },
-        url: './openapi.json'
-      })
-    </script>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Box Aperture — API Reference &amp; Architecture</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --sidebar: #0d0d11;
+      --panel: #121217;
+      --code: #07070a;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --dim: #71717a;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 270px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 22px 16px;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1rem; margin-bottom: 6px;
+    }
+    .logo-badge {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 12px var(--accent);
+    }
+    .version { font-size: 0.78rem; color: var(--dim); margin-bottom: 20px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-label {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--dim); font-weight: 700; padding: 0 10px; margin-bottom: 6px;
+    }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.87rem; color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    .m-tag {
+      font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700;
+      color: var(--green);
+    }
+
+    /* Main */
+    main { flex: 1; padding: 40px 48px; max-width: 980px; }
+    .hero { padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      font-size: 0.76rem; padding: 4px 10px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+    }
+    h1 { font-size: 2.3rem; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .lead { color: var(--muted); font-size: 1.02rem; max-width: 720px; }
+
+    section { margin-bottom: 48px; }
+    h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin-bottom: 12px; padding-top: 8px; }
+    h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+    p { color: var(--muted); margin-bottom: 12px; font-size: 0.94rem; }
+
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+
+    pre {
+      background: var(--code); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; overflow-x: auto; font-size: 0.83rem; color: #e4e4e7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 12px 0;
+    }
+
+    .ep-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+    }
+    .ep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .method-pill {
+      font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 6px; background: rgba(52, 211, 153, 0.14); color: var(--green);
+    }
+    .ep-path { font-family: ui-monospace, monospace; font-size: 0.95rem; font-weight: 600; }
+    .params { font-size: 0.84rem; color: var(--dim); margin-top: 6px; }
+
+    .nsfw-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 14px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 12px;
+    }
+    .btn-toggle {
+      padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--code); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.84rem;
+    }
+    .btn-toggle.active { background: var(--accent); color: #050507; border-color: var(--accent); }
+
+    @media (max-width: 860px) {
+      aside { display: none; }
+      main { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="logo"><span class="logo-badge"></span> Movie Box Aperture</div>
+    <div class="version">v1.1.0 • FastAPI REST Gateway</div>
+
+    <div class="nav-group">
+      <div class="nav-label">Architecture</div>
+      <a class="nav-item" href="#overview">Overview</a>
+      <a class="nav-item" href="#how-it-works">How It Works</a>
+      <a class="nav-item" href="#nsfw-control">NSFW Control</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Home &amp; Discovery</div>
+      <a class="nav-item" href="#home-endpoints"><span>/home</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#home-endpoints"><span>/trending</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#home-endpoints"><span>/new-releases</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#home-endpoints"><span>/discover</span><span class="m-tag">GET</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Catalog &amp; Anime</div>
+      <a class="nav-item" href="#movies-tv"><span>/movies</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#movies-tv"><span>/tv-series</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#movies-tv"><span>/dramas/kdrama</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#anime-endpoints"><span>/anime</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#anime-endpoints"><span>/anime/series</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#other-entertainment"><span>/music &amp; /sports</span><span class="m-tag">GET</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Search &amp; Streaming</div>
+      <a class="nav-item" href="#search-stream"><span>/search</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#search-stream"><span>/detail/{slug}</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#search-stream"><span>/api/stream/{id}</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#search-stream"><span>/api/stream/.../captions</span><span class="m-tag">GET</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Resources</div>
+      <a class="nav-item" href="./openapi.json" target="_blank">OpenAPI 3.1 JSON</a>
+      <a class="nav-item" href="https://github.com/Ayush9942/movie-box-Aperture" target="_blank">GitHub Repository</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero" id="overview">
+      <div class="pill-row">
+        <span class="pill">Stateless FastAPI</span>
+        <span class="pill">7-Mirror Failover</span>
+        <span class="pill">Stale-While-Revalidate Cache</span>
+        <span class="pill">NSFW Opt-In (?nsfw=true)</span>
+      </div>
+      <h1>Movie Box Aperture API</h1>
+      <p class="lead">
+        A fast, stateless Python FastAPI gateway that unifies Movies, TV Shows, K-Dramas, C-Dramas, Short TV,
+        Anime &amp; Anime Series, Music, Documentaries, Live Sports, Search, Metadata, Subtitles, and Direct Streams
+        behind one clean REST surface.
+      </p>
+    </div>
+
+    <section id="how-it-works">
+      <h2>How the API Works Under the Hood</h2>
+      <p>Every request flows through a lightweight 5-stage pipeline in <code>upstream.py</code>:</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>1. Startup Pre-Warm</h3>
+          <p>On boot, <code>main.py</code> warms the <code>/home</code> feed and bearer token in the background so the first user request returns immediately.</p>
+        </div>
+        <div class="card">
+          <h3>2. Token Auto-Rotation</h3>
+          <p>Bearer tokens are extracted from upstream <code>x-user</code> headers or cookies, cached per mirror, and refreshed automatically on <code>401</code> or <code>400</code>.</p>
+        </div>
+        <div class="card">
+          <h3>3. 7-Host Circuit Breaker</h3>
+          <p>Requests cycle across 7 mirrors with <code>4s</code> connect / <code>8s</code> read timeouts. Failing mirrors enter a 60s cooldown automatically.</p>
+        </div>
+        <div class="card">
+          <h3>4. Stale-While-Revalidate</h3>
+          <p>Home feeds are cached for <code>300s</code> (fresh) and <code>1800s</code> (stale). Stale hits return in &lt;5ms while refreshing in the background.</p>
+        </div>
+      </div>
+      <pre>Client ──▶ FastAPI Route ──▶ NSFW Filter (?nsfw=false|true)
+                │
+                ▼
+         upstream.bff_request()
+           ├─ Stale-While-Revalidate Home Cache (300s / 1800s)
+           ├─ Stream Resolution Cache (30s)
+           └─ 7-Mirror Failover + Bearer Token Auto-Rotation</pre>
+    </section>
+
+    <section id="nsfw-control">
+      <h2>NSFW &amp; Content Safety Control</h2>
+      <p>
+        Every discovery, catalog, search, and detail route is filtered by <code>nsfw.py</code>.
+        By default, <code>nsfw=false</code> hides 18+ / <code>NC-17</code> / <code>X</code> / adult-tagged content and returns HTTP <code>451</code> on <code>/detail/{slug}</code>.
+      </p>
+      <div class="nsfw-bar">
+        <div>
+          <h3>Interactive Query Preview</h3>
+          <p style="margin:0;">Switch between Safe Mode and Opt-In Mode:</p>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-toggle active" onclick="setNsfw(false, this)">Safe (nsfw=false)</button>
+          <button class="btn-toggle" onclick="setNsfw(true, this)">Opt-In (nsfw=true)</button>
+        </div>
+      </div>
+      <pre id="nsfw-code">curl "http://localhost:8000/discover?category=anime&amp;sort=HOT&amp;nsfw=false"</pre>
+    </section>
+
+    <section id="home-endpoints">
+      <h2>Home &amp; Discovery</h2>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/home</span></div>
+        <p>Returns featured hero banners and all curated home sections.</p>
+        <div class="params">Query: <code>host</code>, <code>nsfw=false|true</code></div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/home/all</span></div>
+        <p>Flattened, deduplicated list of all home items.</p>
+        <div class="params">Query: <code>dedupe=true</code>, <code>host</code>, <code>nsfw=false|true</code></div>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/trending</span> &amp; <span class="ep-path">/new-releases</span> &amp; <span class="ep-path">/coming-soon</span></div>
+        <p>Dedicated feeds for currently popular titles, newest releases, and upcoming titles.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/discover</span> &amp; <span class="ep-path">/genres</span></div>
+        <p>Universal multi-filter endpoint across <code>category</code> (all, movies, tv, anime), <code>sort</code> (HOT, NEWEST, RATING, RECOMMEND), <code>genre</code>, <code>country</code>, <code>year</code>, <code>language</code>, and <code>nsfw</code>.</p>
+      </div>
+    </section>
+
+    <section id="movies-tv">
+      <h2>Movies, TV Shows &amp; Dramas</h2>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/movies</span>, <span class="ep-path">/movies/popular</span>, <span class="ep-path">/movies/new</span>, <span class="ep-path">/movies/top-rated</span></div>
+        <p>Browse movies sorted by popularity, release date, or rating, with optional <code>genre</code> and <code>nsfw</code> filters.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/tv-series</span>, <span class="ep-path">/dramas/kdrama</span>, <span class="ep-path">/dramas/cdrama</span>, <span class="ep-path">/short-tv</span></div>
+        <p>Full coverage for Western TV series, Korean Dramas, Chinese Dramas, and vertical Short TV.</p>
+      </div>
+    </section>
+
+    <section id="anime-endpoints">
+      <h2>Anime &amp; Anime Series</h2>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime</span></div>
+        <p>Combined Anime hub aggregating Popular Anime Series, Trending Anime, New Anime Releases, Anime Movies, and Featured Top Anime in parallel.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime/series</span></div>
+        <p>Dedicated Anime Series endpoint merging TV Animation catalog results with anime series search, deduplicated by <code>subject_id</code>.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime/movies</span>, <span class="ep-path">/anime/trending</span>, <span class="ep-path">/anime/new</span>, <span class="ep-path">/anime/search?q=...</span></div>
+        <p>Dedicated endpoints for anime films, trending/new anime, and anime-scoped search.</p>
+      </div>
+    </section>
+
+    <section id="other-entertainment">
+      <h2>Music, Documentaries &amp; Live Sports</h2>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/music</span>, <span class="ep-path">/documentaries</span>, <span class="ep-path">/sports</span></div>
+        <p>Dedicated endpoints for music videos/concerts, documentaries, and live sports sections.</p>
+      </div>
+    </section>
+
+    <section id="search-stream">
+      <h2>Search, Details &amp; Direct Streaming</h2>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/search?q=...</span> &amp; <span class="ep-path">/search/suggest?q=...</span></div>
+        <p>Full-text search with pagination and real-time typeahead autocomplete.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/detail/{slug}</span>, <span class="ep-path">/detail/{slug}/episodes</span>, <span class="ep-path">/detail/{slug}/cast</span></div>
+        <p>Full metadata tree, season/episode counts, and cast &amp; crew.</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}?detail_path=...&amp;se=0&amp;ep=0</span></div>
+        <p>Resolves dynamic player domain + <code>Referer</code> and returns direct MP4, HLS, and DASH stream URLs (with automatic movie fallback).</p>
+      </div>
+      <div class="ep-card">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}/captions</span> &amp; <span class="ep-path">/proxy</span></div>
+        <p>Multi-language subtitle tracks and Range-aware MP4 stream proxy.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function setNsfw(enabled, btn) {
+      document.querySelectorAll('.btn-toggle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('nsfw-code').textContent =
+        `curl "http://localhost:8000/discover?category=anime&sort=HOT&nsfw=${enabled}"`;
+    }
+  </script>
+</body>
 </html>
