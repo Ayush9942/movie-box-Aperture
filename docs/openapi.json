@@ -1,0 +1,449 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Movie Box Aperture",
+    "version": "1.1.0",
+    "description": "All-in-one stateless FastAPI entertainment API for discovering and streaming Movies, TV Shows, K-Dramas, C-Dramas, Short TV, Anime & Anime Series, Music, Documentaries, and Live Sports — with 7-mirror failover, bearer token auto-rotation, and user-controlled NSFW filtering (`?nsfw=false|true`).",
+    "contact": {
+      "name": "Movie Box Aperture",
+      "url": "https://github.com/Ayush9942/movie-box-Aperture"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Local Development Server"
+    }
+  ],
+  "tags": [
+    { "name": "Home & Discovery", "description": "Featured banners, curated home feeds, trending, new releases, coming soon, and universal discovery." },
+    { "name": "Movies", "description": "Popular, newly released, top-rated, and genre-filtered movies." },
+    { "name": "TV & Dramas", "description": "TV series, Korean Dramas, Chinese Dramas, and vertical Short TV." },
+    { "name": "Anime", "description": "Dedicated Anime hub, Anime Series, Anime Movies, Trending Anime, and Anime search." },
+    { "name": "Music, Docs & Sports", "description": "Music videos, documentaries, and live sports sections." },
+    { "name": "Search & Details", "description": "Full-text search, typeahead suggestions, full metadata, episode trees, and cast." },
+    { "name": "Streaming & Captions", "description": "Direct MP4 / HLS / DASH stream URLs, subtitle tracks, and Range-aware MP4 proxy." },
+    { "name": "System", "description": "Health and service status." }
+  ],
+  "paths": {
+    "/home": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Get Home Feed",
+        "description": "Returns featured hero banners and all curated home operating sections.",
+        "parameters": [
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "description": "Include 18+ / NSFW content", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Home feed sections and banners" } }
+      }
+    },
+    "/home/all": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Get Flattened Home Catalog",
+        "parameters": [
+          { "name": "dedupe", "in": "query", "schema": { "type": "boolean", "default": true } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Flattened list of home items" } }
+      }
+    },
+    "/trending": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Get Trending Titles",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Currently popular titles" } }
+      }
+    },
+    "/new-releases": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Get New Releases",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Latest releases" } }
+      }
+    },
+    "/coming-soon": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Get Coming Soon Titles",
+        "parameters": [
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Upcoming titles" } }
+      }
+    },
+    "/sections": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "List Home Sections",
+        "parameters": [
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } }
+        ],
+        "responses": { "200": { "description": "Section metadata list" } }
+      }
+    },
+    "/browse/{section}": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Browse Specific Home Section",
+        "parameters": [
+          { "name": "section", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Matching sections" }, "404": { "description": "Section not found" } }
+      }
+    },
+    "/genres": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "List Supported Genres",
+        "responses": { "200": { "description": "Supported genre strings" } }
+      }
+    },
+    "/discover": {
+      "get": {
+        "tags": ["Home & Discovery"],
+        "summary": "Universal Multi-Filter Discovery",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["all", "movies", "tv", "anime"], "default": "all" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["HOT", "NEWEST", "RATING", "RECOMMEND"], "default": "HOT" } },
+          { "name": "genre", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "country", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "year", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "language", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Filtered catalog items" } }
+      }
+    },
+    "/movies": {
+      "get": {
+        "tags": ["Movies"],
+        "summary": "Browse Movies",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["HOT", "NEWEST", "RATING", "RECOMMEND"], "default": "HOT" } },
+          { "name": "genre", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Movies list" } }
+      }
+    },
+    "/movies/popular": {
+      "get": {
+        "tags": ["Movies"],
+        "summary": "Popular Movies",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Popular movies" } }
+      }
+    },
+    "/movies/new": {
+      "get": {
+        "tags": ["Movies"],
+        "summary": "New Movies",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Newly released movies" } }
+      }
+    },
+    "/movies/top-rated": {
+      "get": {
+        "tags": ["Movies"],
+        "summary": "Top-Rated Movies",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Top-rated movies" } }
+      }
+    },
+    "/tv-series": {
+      "get": {
+        "tags": ["TV & Dramas"],
+        "summary": "Browse TV Series",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["HOT", "NEWEST", "RATING", "RECOMMEND"], "default": "HOT" } },
+          { "name": "genre", "in": "query", "schema": { "type": "string", "default": "ALL" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "TV series list" } }
+      }
+    },
+    "/dramas/kdrama": {
+      "get": {
+        "tags": ["TV & Dramas"],
+        "summary": "Korean Dramas",
+        "parameters": [{ "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }],
+        "responses": { "200": { "description": "K-Drama catalog" } }
+      }
+    },
+    "/dramas/cdrama": {
+      "get": {
+        "tags": ["TV & Dramas"],
+        "summary": "Chinese Dramas",
+        "parameters": [{ "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }],
+        "responses": { "200": { "description": "C-Drama catalog" } }
+      }
+    },
+    "/short-tv": {
+      "get": {
+        "tags": ["TV & Dramas"],
+        "summary": "Short-Form Vertical TV",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Short TV items" } }
+      }
+    },
+    "/anime": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "Anime Hub",
+        "description": "Combined Anime hub featuring Popular Anime Series, Trending Anime, New Anime Releases, Anime Movies, and Featured Top Anime.",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Anime hub sections" } }
+      }
+    },
+    "/anime/series": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "Anime Series",
+        "description": "Dedicated endpoint for episodic Anime Series.",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Anime series list" } }
+      }
+    },
+    "/anime/movies": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "Anime Movies",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Anime movies list" } }
+      }
+    },
+    "/anime/trending": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "Trending Anime",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Trending anime" } }
+      }
+    },
+    "/anime/new": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "New Anime Releases",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "New anime releases" } }
+      }
+    },
+    "/anime/search": {
+      "get": {
+        "tags": ["Anime"],
+        "summary": "Search Anime",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Anime search results" } }
+      }
+    },
+    "/music": {
+      "get": {
+        "tags": ["Music, Docs & Sports"],
+        "summary": "Music Videos & Concerts",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "default": "music" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Music results" } }
+      }
+    },
+    "/documentaries": {
+      "get": {
+        "tags": ["Music, Docs & Sports"],
+        "summary": "Documentaries",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 24 } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Documentaries list" } }
+      }
+    },
+    "/sports": {
+      "get": {
+        "tags": ["Music, Docs & Sports"],
+        "summary": "Live Sports",
+        "parameters": [
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } }
+        ],
+        "responses": { "200": { "description": "Live sports sections" } }
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": ["Search & Details"],
+        "summary": "Search All Media",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "subject_type", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": { "200": { "description": "Paginated search results" } }
+      }
+    },
+    "/search/suggest": {
+      "get": {
+        "tags": ["Search & Details"],
+        "summary": "Search Typeahead Suggestions",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } }
+        ],
+        "responses": { "200": { "description": "Autocomplete suggestions" } }
+      }
+    },
+    "/detail/{slug}": {
+      "get": {
+        "tags": ["Search & Details"],
+        "summary": "Get Title Details",
+        "description": "Returns full metadata, cast, and seasons. Returns HTTP 451 if the title is NSFW and `nsfw=false`.",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } },
+          { "name": "nsfw", "in": "query", "schema": { "type": "boolean", "default": false } }
+        ],
+        "responses": {
+          "200": { "description": "Full title detail tree" },
+          "451": { "description": "Unavailable for legal/NSFW preference (pass ?nsfw=true)" }
+        }
+      }
+    },
+    "/detail/{slug}/episodes": {
+      "get": {
+        "tags": ["Search & Details"],
+        "summary": "Get Seasons & Episodes",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } }
+        ],
+        "responses": { "200": { "description": "Season & episode counts" } }
+      }
+    },
+    "/detail/{slug}/cast": {
+      "get": {
+        "tags": ["Search & Details"],
+        "summary": "Get Cast & Crew",
+        "parameters": [
+          { "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "host", "in": "query", "schema": { "type": "string", "default": "moviebox.ph" } }
+        ],
+        "responses": { "200": { "description": "Cast & crew list" } }
+      }
+    },
+    "/api/stream/{subject_id}": {
+      "get": {
+        "tags": ["Streaming & Captions"],
+        "summary": "Resolve Playable Streams",
+        "parameters": [
+          { "name": "subject_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "detail_path", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "se", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "ep", "in": "query", "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": { "200": { "description": "Direct MP4, HLS, and DASH stream URLs" } }
+      }
+    },
+    "/api/stream/{subject_id}/captions": {
+      "get": {
+        "tags": ["Streaming & Captions"],
+        "summary": "Resolve Subtitle Tracks",
+        "parameters": [
+          { "name": "subject_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "detail_path", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "se", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "ep", "in": "query", "schema": { "type": "integer", "default": 0 } }
+        ],
+        "responses": { "200": { "description": "Multi-language subtitle tracks" } }
+      }
+    },
+    "/api/stream/{subject_id}/proxy": {
+      "get": {
+        "tags": ["Streaming & Captions"],
+        "summary": "Range-Aware MP4 Stream Proxy",
+        "parameters": [
+          { "name": "subject_id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "detail_path", "in": "query", "required": true, "schema": { "type": "string" } },
+          { "name": "se", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "ep", "in": "query", "schema": { "type": "integer", "default": 0 } },
+          { "name": "quality", "in": "query", "schema": { "type": "string", "default": "best" } }
+        ],
+        "responses": { "200": { "description": "Proxied MP4 byte stream" }, "206": { "description": "Partial content byte range" } }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health Check",
+        "responses": { "200": { "description": "Service status and version" } }
+      }
+    }
+  }
+}
