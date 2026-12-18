@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Movie Box Aperture — API Reference &amp; Architecture</title>
+  <title>Movie Box Aperture — Complete API Documentation</title>
   <style>
     :root {
       --bg: #09090b;
       --sidebar: #0d0d11;
       --panel: #121217;
-      --code: #07070a;
-      --border: rgba(255, 255, 255, 0.08);
+      --panel-2: #18181f;
+      --code: #060608;
+      --border: rgba(255, 255, 255, 0.09);
       --text: #f4f4f5;
       --muted: #a1a1aa;
       --dim: #71717a;
@@ -31,15 +32,14 @@
     a { color: inherit; text-decoration: none; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85em;
-      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.07);
       padding: 2px 6px;
-      border-radius: 6px;
+      border-radius: 5px;
     }
 
-    /* Sidebar */
     aside {
-      width: 270px;
+      width: 280px;
       flex-shrink: 0;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
@@ -47,73 +47,68 @@
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      padding: 22px 16px;
+      padding: 22px 14px;
     }
-    .logo {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 700; font-size: 1rem; margin-bottom: 6px;
-    }
-    .logo-badge {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 12px var(--accent);
-    }
-    .version { font-size: 0.78rem; color: var(--dim); margin-bottom: 20px; }
-    .nav-group { margin-bottom: 18px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .version { font-size: 0.78rem; color: var(--dim); margin-bottom: 18px; }
+    .nav-group { margin-bottom: 16px; }
     .nav-label {
-      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--dim); font-weight: 700; padding: 0 10px; margin-bottom: 6px;
+      font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--dim); font-weight: 700; padding: 0 10px; margin-bottom: 5px;
     }
     .nav-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 7px 10px; border-radius: 8px; font-size: 0.87rem; color: var(--muted);
-      transition: background 0.15s, color 0.15s;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.85rem; color: var(--muted);
     }
     .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-    .m-tag {
-      font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700;
-      color: var(--green);
-    }
+    .m-tag { font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700; color: var(--green); }
 
-    /* Main */
-    main { flex: 1; padding: 40px 48px; max-width: 980px; }
-    .hero { padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 36px; }
+    main { flex: 1; padding: 36px 46px 80px; max-width: 1040px; }
+    .hero { padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .pill {
-      font-size: 0.76rem; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
       background: var(--panel); border: 1px solid var(--border); color: var(--muted);
     }
-    h1 { font-size: 2.3rem; letter-spacing: -0.03em; margin-bottom: 12px; }
-    .lead { color: var(--muted); font-size: 1.02rem; max-width: 720px; }
+    h1 { font-size: 2.3rem; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .lead { color: var(--muted); font-size: 1.02rem; max-width: 760px; }
 
-    section { margin-bottom: 48px; }
-    h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin-bottom: 12px; padding-top: 8px; }
-    h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
-    p { color: var(--muted); margin-bottom: 12px; font-size: 0.94rem; }
+    section { margin-bottom: 52px; }
+    h2 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 1.03rem; margin-bottom: 8px; color: var(--text); }
+    p { color: var(--muted); margin-bottom: 12px; font-size: 0.93rem; }
 
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
-    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 
     pre {
       background: var(--code); border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; overflow-x: auto; font-size: 0.83rem; color: #e4e4e7;
+      padding: 15px; overflow-x: auto; font-size: 0.82rem; color: #e4e4e7;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      margin: 12px 0;
+      margin: 10px 0 14px;
     }
+
+    table {
+      width: 100%; border-collapse: collapse; background: var(--panel);
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+      margin: 10px 0 16px;
+    }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 0.86rem; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
+    tr:last-child td { border-bottom: none; }
 
     .ep-card {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+      border-radius: 14px; padding: 20px; margin-bottom: 18px;
     }
-    .ep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .ep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
     .method-pill {
-      font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700;
+      font-family: ui-monospace, monospace; font-size: 0.74rem; font-weight: 700;
       padding: 3px 9px; border-radius: 6px; background: rgba(52, 211, 153, 0.14); color: var(--green);
     }
-    .ep-path { font-family: ui-monospace, monospace; font-size: 0.95rem; font-weight: 600; }
-    .params { font-size: 0.84rem; color: var(--dim); margin-top: 6px; }
+    .ep-path { font-family: ui-monospace, monospace; font-size: 0.96rem; font-weight: 600; color: var(--text); }
+    .sub-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); font-weight: 700; margin: 12px 0 6px; }
 
     .nsfw-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -126,115 +121,122 @@
     }
     .btn-toggle.active { background: var(--accent); color: #050507; border-color: var(--accent); }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       aside { display: none; }
-      main { padding: 24px 18px; }
+      main { padding: 22px 16px; }
     }
   </style>
 </head>
 <body>
   <aside>
-    <div class="logo"><span class="logo-badge"></span> Movie Box Aperture</div>
-    <div class="version">v2.0.0 • Hono + TypeScript Gateway</div>
+    <div class="logo"><span class="logo-dot"></span> Movie Box Aperture</div>
+    <div class="version">v2.0.0 • Hono + TypeScript</div>
 
     <div class="nav-group">
-      <div class="nav-label">Architecture</div>
+      <div class="nav-label">Getting Started</div>
       <a class="nav-item" href="#overview">Overview</a>
-      <a class="nav-item" href="#how-it-works">How It Works</a>
-      <a class="nav-item" href="#nsfw-control">NSFW Control</a>
+      <a class="nav-item" href="#architecture">Architecture &amp; Caching</a>
+      <a class="nav-item" href="#nsfw">NSFW Content Filter</a>
+      <a class="nav-item" href="#schema">Normalized Item Schema</a>
+      <a class="nav-item" href="#quickstart">Quickstart &amp; Env Vars</a>
     </div>
 
     <div class="nav-group">
       <div class="nav-label">Home &amp; Discovery</div>
-      <a class="nav-item" href="#home-endpoints"><span>/home</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#home-endpoints"><span>/trending</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#home-endpoints"><span>/new-releases</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#home-endpoints"><span>/discover</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-home"><span>/home</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-home-all"><span>/home/all</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-sections"><span>/sections &amp; /browse</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-trending"><span>/trending &amp; /new-releases</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-recent"><span>/recently-updated</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-discover"><span>/discover &amp; /genres</span><span class="m-tag">GET</span></a>
     </div>
 
     <div class="nav-group">
-      <div class="nav-label">Catalog &amp; Anime</div>
-      <a class="nav-item" href="#movies-tv"><span>/movies</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#movies-tv"><span>/tv-series</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#movies-tv"><span>/dramas/kdrama</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#anime-endpoints"><span>/anime</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#anime-endpoints"><span>/anime/series</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#other-entertainment"><span>/music &amp; /sports</span><span class="m-tag">GET</span></a>
+      <div class="nav-label">Movies, TV &amp; Anime</div>
+      <a class="nav-item" href="#ep-movies"><span>/movies/*</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-tv"><span>/tv-series &amp; /dramas/*</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-anime"><span>/anime</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-anime-series"><span>/anime/series</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-other"><span>/music, /docs, /sports</span><span class="m-tag">GET</span></a>
     </div>
 
     <div class="nav-group">
-      <div class="nav-label">Search &amp; Streaming</div>
-      <a class="nav-item" href="#search-stream"><span>/search</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#search-stream"><span>/detail/{slug}</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#search-stream"><span>/api/stream/{id}</span><span class="m-tag">GET</span></a>
-      <a class="nav-item" href="#search-stream"><span>/api/stream/.../captions</span><span class="m-tag">GET</span></a>
-    </div>
-
-    <div class="nav-group">
-      <div class="nav-label">Resources</div>
-      <a class="nav-item" href="./openapi.json" target="_blank">OpenAPI 3.1 JSON</a>
-      <a class="nav-item" href="https://github.com/Ayush9942/movie-box-Aperture" target="_blank">GitHub Repository</a>
+      <div class="nav-label">Search, Detail &amp; Stream</div>
+      <a class="nav-item" href="#ep-search"><span>/search &amp; /suggest</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-detail"><span>/detail/{slug}/*</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-stream"><span>/api/stream/{id}</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-captions"><span>/api/stream/.../captions</span><span class="m-tag">GET</span></a>
+      <a class="nav-item" href="#ep-proxy"><span>/api/stream/.../proxy</span><span class="m-tag">GET</span></a>
     </div>
   </aside>
 
   <main>
     <div class="hero" id="overview">
       <div class="pill-row">
-        <span class="pill">Hono + TypeScript</span>
-        <span class="pill">Node • Bun • Cloudflare Workers</span>
+        <span class="pill">Hono v4 + TypeScript</span>
+        <span class="pill">Node.js • Bun • Cloudflare Workers</span>
         <span class="pill">7-Mirror Failover</span>
-        <span class="pill">Stale-While-Revalidate Cache</span>
-        <span class="pill">NSFW Opt-In (?nsfw=true)</span>
+        <span class="pill">Stale-While-Revalidate</span>
+        <span class="pill">NSFW Safe by Default</span>
       </div>
-      <h1>Movie Box Aperture API</h1>
+      <h1>Movie Box Aperture — Complete Reference</h1>
       <p class="lead">
-        A high-speed, stateless TypeScript &amp; Hono gateway that unifies Movies, TV Shows, K-Dramas, C-Dramas, Short TV,
-        Anime &amp; Anime Series, Music, Documentaries, Live Sports, Search, Metadata, Subtitles, and Direct Streams
-        — deployable on Cloudflare Workers, Bun, or Node.js.
+        Stateless, high-speed entertainment REST API covering <strong>Movies</strong>, <strong>TV Shows</strong>,
+        <strong>K-Dramas / C-Dramas</strong>, <strong>Short TV</strong>, <strong>Anime &amp; Anime Series</strong>,
+        <strong>Music</strong>, <strong>Documentaries</strong>, <strong>Live Sports</strong>, <strong>Search</strong>,
+        <strong>Metadata</strong>, <strong>Subtitles</strong>, and <strong>Direct Video Streams</strong>.
       </p>
     </div>
 
-    <section id="how-it-works">
-      <h2>How the API Works Under the Hood</h2>
-      <p>Every request flows through a lightweight 5-stage pipeline in <code>src/upstream.ts</code>:</p>
+    <section id="architecture">
+      <h2>1. Architecture &amp; Request Pipeline</h2>
+      <p>Every incoming request passes through a resilient multi-source pipeline in <code>src/upstream.ts</code> and <code>src/webPages.ts</code>:</p>
       <div class="card-grid">
         <div class="card">
-          <h3>1. Startup Pre-Warm</h3>
-          <p>On boot, <code>src/index.ts</code> warms the <code>/home</code> feed and bearer token in the background so the first user request returns immediately.</p>
+          <h3>Startup Pre-Warming</h3>
+          <p><code>src/index.ts</code> pre-fetches <code>/home</code> and caches the Bearer token on boot so the first client request returns in milliseconds.</p>
         </div>
         <div class="card">
-          <h3>2. Token Auto-Rotation</h3>
-          <p>Bearer tokens are extracted from upstream <code>x-user</code> headers or cookies, cached per mirror, and refreshed automatically on <code>401</code> or <code>400</code>.</p>
+          <h3>Bearer Token Rotation</h3>
+          <p>Tokens are extracted from upstream <code>x-user</code> headers or <code>set-cookie</code>, cached per mirror, and automatically refreshed on HTTP <code>401</code> or <code>400</code>.</p>
         </div>
         <div class="card">
-          <h3>3. 7-Host Circuit Breaker</h3>
-          <p>Native <code>fetch()</code> cycles across 7 mirrors with an <code>8s</code> <code>AbortSignal.timeout</code>. Failing mirrors enter a 60s cooldown automatically.</p>
+          <h3>7-Mirror Circuit Breaker</h3>
+          <p>Uses native <code>fetch()</code> with an <code>8s</code> <code>AbortSignal.timeout</code>. After 3 consecutive failures, a mirror enters a <code>60s</code> cooldown.</p>
         </div>
         <div class="card">
-          <h3>4. Stale-While-Revalidate</h3>
-          <p>Home feeds are cached for <code>300s</code> (fresh) and <code>1800s</code> (stale). Stale hits return in &lt;5ms while refreshing in the background.</p>
+          <h3>Hybrid SSR + JSON BFF</h3>
+          <p>Combines upstream JSON BFF endpoints with <code>movieboxhd.net</code> <code>__NUXT_DATA__</code> SSR extraction for <code>/web/animated-series</code>, <code>/recently-updated</code>, and <code>/sports</code>.</p>
         </div>
       </div>
-      <pre>Client ──▶ Hono Route ──▶ NSFW Filter (?nsfw=false|true)
-                │
-                ▼
-         upstream.bffRequest()
-           ├─ Stale-While-Revalidate Home Cache (300s / 1800s)
-           ├─ movieboxhd.net __NUXT_DATA__ SSR Fallback
-           ├─ Stream Resolution Cache (30s) + Web ReadableStream Proxy
-           └─ 7-Mirror Failover + Bearer Token Auto-Rotation</pre>
+      <pre>Client Request
+   │
+   ▼
+Hono Router (CORS + Error Handler)
+   │
+   ├─► Stale-While-Revalidate Cache (/home: 300s fresh, 1800s stale)
+   ├─► Web SSR Extractor (movieboxhd.net __NUXT_DATA__, 300s TTL)
+   ├─► 7-Mirror JSON BFF Failover + Auto Token Rotation
+   └─► NSFW Filter (nsfw.ts) ──► Clean JSON Response</pre>
     </section>
 
-    <section id="nsfw-control">
-      <h2>NSFW &amp; Content Safety Control</h2>
+    <section id="nsfw">
+      <h2>2. NSFW &amp; Content Safety Control</h2>
       <p>
-        Every discovery, catalog, search, and detail route is filtered by <code>nsfw.py</code>.
-        By default, <code>nsfw=false</code> hides 18+ / <code>NC-17</code> / <code>X</code> / adult-tagged content and returns HTTP <code>451</code> on <code>/detail/{slug}</code>.
+        Every list, catalog, search, and detail route accepts <code>?nsfw=false|true</code>. When omitted, it falls back to
+        <code>ALLOW_NSFW_DEFAULT</code> (<code>false</code> by default).
       </p>
+      <table>
+        <thead><tr><th>Check Layer</th><th>What Is Inspected</th><th>Behavior when <code>nsfw=false</code></th></tr></thead>
+        <tbody>
+          <tr><td>Metadata Ratings</td><td><code>contentRating</code> / <code>restrictLevel</code> (<code>NC-17</code>, <code>X</code>, <code>XXX</code>, <code>R18</code>, <code>18+</code>, <code>ADULT</code>)</td><td>Excluded from lists; <code>GET /detail/{slug}</code> returns HTTP <code>451</code></td></tr>
+          <tr><td>Keyword Scan</td><td><code>genre</code>, <code>title</code>, <code>description</code>, <code>tag</code></td><td>Excluded from lists; tagged with <code>"is_nsfw": true</code> when <code>nsfw=true</code></td></tr>
+        </tbody>
+      </table>
       <div class="nsfw-bar">
         <div>
-          <h3>Interactive Query Preview</h3>
-          <p style="margin:0;">Switch between Safe Mode and Opt-In Mode:</p>
+          <h3>Try NSFW Query Preview</h3>
+          <p style="margin:0;">Toggle between Safe Mode and Opt-In Mode:</p>
         </div>
         <div style="display:flex;gap:8px;">
           <button class="btn-toggle active" onclick="setNsfw(false, this)">Safe (nsfw=false)</button>
@@ -244,82 +246,187 @@
       <pre id="nsfw-code">curl "http://localhost:8000/discover?category=anime&amp;sort=HOT&amp;nsfw=false"</pre>
     </section>
 
-    <section id="home-endpoints">
-      <h2>Home &amp; Discovery</h2>
+    <section id="schema">
+      <h2>3. Normalized Media Item Schema</h2>
+      <p>Every catalog, home, search, and discovery endpoint returns items in this exact JSON format:</p>
+      <pre>{
+  "subject_id": "8906247916759695608",
+  "slug": "avatar-example-slug",
+  "title": "Avatar",
+  "subject_type": 1,
+  "poster_url": "https://pbcdn.aoneroom.com/...",
+  "backdrop_url": "https://pbcdn.aoneroom.com/...",
+  "release_date": "2009-12-18",
+  "year": "2009",
+  "rating": "7.9",
+  "content_rating": "PG-13",
+  "genre": "Action,Adventure,Fantasy",
+  "badge": "HD",
+  "description": "...",
+  "is_nsfw": false
+}</pre>
+      <p><code>subject_type</code> values: <code>1</code> = Movie, <code>2</code> = TV Series, <code>5</code> = Education/Anime, <code>6</code> = Music, <code>7</code> = Short TV, <code>10</code> = Anime.</p>
+    </section>
+
+    <section id="ep-home">
+      <h2>4. Home &amp; Discovery Endpoints</h2>
+
       <div class="ep-card">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/home</span></div>
-        <p>Returns featured hero banners and all curated home sections.</p>
-        <div class="params">Query: <code>host</code>, <code>nsfw=false|true</code></div>
+        <p>Returns featured hero banners and all curated home sections (with stale-while-revalidate caching and <code>movieboxhd.net/</code> fallback).</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>host</code></td><td>query (string)</td><td><code>movieboxhd.net</code></td><td>Preferred upstream mirror host</td></tr>
+            <tr><td><code>nsfw</code></td><td>query (boolean)</td><td><code>false</code></td><td>Include 18+ / NSFW titles</td></tr>
+          </tbody>
+        </table>
+        <pre>curl "http://localhost:8000/home?nsfw=false"</pre>
       </div>
-      <div class="ep-card">
+
+      <div class="ep-card" id="ep-home-all">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/home/all</span></div>
-        <p>Flattened, deduplicated list of all home items.</p>
-        <div class="params">Query: <code>dedupe=true</code>, <code>host</code>, <code>nsfw=false|true</code></div>
+        <p>Flattened, deduplicated list of all items from <code>/home</code>. Query params: <code>dedupe=true</code>, <code>host</code>, <code>nsfw</code>.</p>
       </div>
-      <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/trending</span> &amp; <span class="ep-path">/new-releases</span> &amp; <span class="ep-path">/coming-soon</span></div>
-        <p>Dedicated feeds for currently popular titles, newest releases, and upcoming titles.</p>
+
+      <div class="ep-card" id="ep-sections">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/sections</span> &amp; <span class="ep-path">/browse/{section}</span> &amp; <span class="ep-path">/coming-soon</span></div>
+        <p>List available home section titles (<code>/sections</code>), filter by section name (<code>/browse/cinema</code>), or fetch upcoming titles (<code>/coming-soon</code>).</p>
       </div>
-      <div class="ep-card">
+
+      <div class="ep-card" id="ep-trending">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/trending</span> &amp; <span class="ep-path">/new-releases</span></div>
+        <p>Paginated feeds for currently trending (<code>sort=HOT</code>) and newly released (<code>sort=NEWEST</code>) titles across all categories. Params: <code>page</code>, <code>per_page</code>, <code>nsfw</code>.</p>
+      </div>
+
+      <div class="ep-card" id="ep-recent">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/recently-updated</span></div>
+        <p>Fetches the live recently updated catalog from <code>https://movieboxhd.net/recently-updated</code> with automatic BFF fallback.</p>
+      </div>
+
+      <div class="ep-card" id="ep-discover">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/discover</span> &amp; <span class="ep-path">/genres</span></div>
-        <p>Universal multi-filter endpoint across <code>category</code> (all, movies, tv, anime), <code>sort</code> (HOT, NEWEST, RATING, RECOMMEND), <code>genre</code>, <code>country</code>, <code>year</code>, <code>language</code>, and <code>nsfw</code>.</p>
+        <p>Universal multi-filter catalog search. <code>/genres</code> returns all 21 supported genre strings.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Default</th><th>Allowed Values</th></tr></thead>
+          <tbody>
+            <tr><td><code>category</code></td><td><code>all</code></td><td><code>all</code>, <code>movies</code>, <code>tv</code>, <code>anime</code></td></tr>
+            <tr><td><code>sort</code></td><td><code>HOT</code></td><td><code>HOT</code>, <code>NEWEST</code>, <code>RATING</code>, <code>RECOMMEND</code></td></tr>
+            <tr><td><code>genre</code>, <code>country</code>, <code>year</code>, <code>language</code></td><td><code>ALL</code></td><td>Any supported genre/country/year/language</td></tr>
+            <tr><td><code>page</code>, <code>per_page</code>, <code>nsfw</code></td><td><code>1</code>, <code>24</code>, <code>false</code></td><td>Pagination &amp; NSFW toggle</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <section id="movies-tv">
-      <h2>Movies, TV Shows &amp; Dramas</h2>
+    <section id="ep-movies">
+      <h2>5. Movies, TV Shows, Dramas &amp; Anime</h2>
+
       <div class="ep-card">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/movies</span>, <span class="ep-path">/movies/popular</span>, <span class="ep-path">/movies/new</span>, <span class="ep-path">/movies/top-rated</span></div>
-        <p>Browse movies sorted by popularity, release date, or rating, with optional <code>genre</code> and <code>nsfw</code> filters.</p>
+        <p>Movie catalogs with <code>page</code>, <code>per_page</code>, <code>sort</code>, <code>genre</code>, and <code>nsfw</code>. Falls back to <code>movieboxhd.net/web/movie</code>.</p>
       </div>
-      <div class="ep-card">
+
+      <div class="ep-card" id="ep-tv">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/tv-series</span>, <span class="ep-path">/dramas/kdrama</span>, <span class="ep-path">/dramas/cdrama</span>, <span class="ep-path">/short-tv</span></div>
-        <p>Full coverage for Western TV series, Korean Dramas, Chinese Dramas, and vertical Short TV.</p>
+        <p>TV series (with <code>movieboxhd.net/web/tv-series</code> fallback), Korean Dramas, Chinese Dramas, and vertical Short TV (<code>movieboxhd.net/web/short-tv</code>).</p>
       </div>
-    </section>
 
-    <section id="anime-endpoints">
-      <h2>Anime &amp; Anime Series</h2>
-      <div class="ep-card">
+      <div class="ep-card" id="ep-anime">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime</span></div>
-        <p>Combined Anime hub aggregating Popular Anime Series, Trending Anime, New Anime Releases, Anime Movies, and Featured Top Anime in parallel.</p>
+        <p>Combined Anime hub running 5 parallel queries: <strong>Popular Anime Series</strong>, <strong>Trending Anime</strong>, <strong>New Anime Releases</strong>, <strong>Anime Movies</strong>, and <strong>Featured Top Anime</strong>.</p>
       </div>
-      <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime/series</span></div>
-        <p>Dedicated Anime Series endpoint merging TV Animation catalog results with anime series search, deduplicated by <code>subject_id</code>.</p>
-      </div>
-      <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime/movies</span>, <span class="ep-path">/anime/trending</span>, <span class="ep-path">/anime/new</span>, <span class="ep-path">/anime/search?q=...</span></div>
-        <p>Dedicated endpoints for anime films, trending/new anime, and anime-scoped search.</p>
-      </div>
-    </section>
 
-    <section id="other-entertainment">
-      <h2>Music, Documentaries &amp; Live Sports</h2>
-      <div class="ep-card">
+      <div class="ep-card" id="ep-anime-series">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/anime/series</span>, <span class="ep-path">/anime/movies</span>, <span class="ep-path">/anime/trending</span>, <span class="ep-path">/anime/new</span>, <span class="ep-path">/anime/search</span></div>
+        <p><code>/anime/series</code> aggregates <code>movieboxhd.net/web/animated-series</code> + TV <code>Animation</code> filter + anime series search, deduplicated by <code>subject_id</code>.</p>
+        <pre>curl "http://localhost:8000/anime/series?page=1&amp;nsfw=false"
+curl "http://localhost:8000/anime/search?q=jujutsu&amp;nsfw=false"</pre>
+      </div>
+
+      <div class="ep-card" id="ep-other">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/music</span>, <span class="ep-path">/documentaries</span>, <span class="ep-path">/sports</span></div>
-        <p>Dedicated endpoints for music videos/concerts, documentaries, and live sports sections.</p>
+        <p>Dedicated endpoints for Music videos (<code>?q=music</code>), Documentaries, and Live Sports (combining <code>SPORT_LIVE</code> sections + <code>movieboxhd.net/sports</code>).</p>
       </div>
     </section>
 
-    <section id="search-stream">
-      <h2>Search, Details &amp; Direct Streaming</h2>
+    <section id="ep-search">
+      <h2>6. Search, Metadata &amp; Streaming</h2>
+
       <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/search?q=...</span> &amp; <span class="ep-path">/search/suggest?q=...</span></div>
-        <p>Full-text search with pagination and real-time typeahead autocomplete.</p>
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/search</span> &amp; <span class="ep-path">/search/suggest</span></div>
+        <p>Full-text search (<code>q</code>, <code>page</code>, <code>per_page</code>, <code>subject_type</code>, <code>nsfw</code>) and real-time autocomplete suggestions (<code>/search/suggest?q=av</code>).</p>
       </div>
-      <div class="ep-card">
+
+      <div class="ep-card" id="ep-detail">
         <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/detail/{slug}</span>, <span class="ep-path">/detail/{slug}/episodes</span>, <span class="ep-path">/detail/{slug}/cast</span></div>
-        <p>Full metadata tree, season/episode counts, and cast &amp; crew.</p>
+        <p>Returns full metadata, season/episode counts, and cast &amp; crew. Returns HTTP <code>451</code> if the title is NSFW and <code>nsfw=false</code>.</p>
       </div>
-      <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}?detail_path=...&amp;se=0&amp;ep=0</span></div>
-        <p>Resolves dynamic player domain + <code>Referer</code> and returns direct MP4, HLS, and DASH stream URLs (with automatic movie fallback).</p>
+
+      <div class="ep-card" id="ep-stream">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}</span></div>
+        <p>Resolves direct MP4, HLS, and DASH stream URLs along with the required <code>referer</code> header. Automatically falls back to <code>se=0, ep=0</code> for movies.</p>
+        <table>
+          <thead><tr><th>Parameter</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>subject_id</code> (path)</td><td>Yes</td><td>—</td><td>Subject ID from search/detail</td></tr>
+            <tr><td><code>detail_path</code> (query)</td><td>Yes</td><td>—</td><td>Slug from item's <code>slug</code> field</td></tr>
+            <tr><td><code>se</code>, <code>ep</code> (query)</td><td>No</td><td><code>0</code>, <code>0</code></td><td>Season &amp; episode numbers (<code>0</code> for movies)</td></tr>
+          </tbody>
+        </table>
+        <pre>{
+  "subject_id": "8906247916759695608",
+  "se": 0,
+  "ep": 0,
+  "has_resource": true,
+  "referer": "https://mzfi.me/spa/videoPlayPage/movies/...",
+  "sources": [
+    { "id": "123", "quality": "1080p", "format": "MP4", "url": "https://...", "size": "2147483648", "codec": "h264" }
+  ],
+  "hls": [],
+  "dash": []
+}</pre>
       </div>
-      <div class="ep-card">
-        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}/captions</span> &amp; <span class="ep-path">/proxy</span></div>
-        <p>Multi-language subtitle tracks and Range-aware MP4 stream proxy.</p>
+
+      <div class="ep-card" id="ep-captions">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}/captions</span></div>
+        <p>Returns multi-language subtitle tracks (<code>id</code>, <code>lan</code>, <code>lanName</code>, <code>url</code>, <code>size</code>, <code>delay</code>). Requires <code>detail_path</code>, optional <code>se</code> &amp; <code>ep</code>.</p>
       </div>
+
+      <div class="ep-card" id="ep-proxy">
+        <div class="ep-head"><span class="method-pill">GET</span><span class="ep-path">/api/stream/{subject_id}/proxy</span></div>
+        <p>Range-aware Web <code>ReadableStream</code> MP4 proxy that injects the required <code>Referer</code> and <code>User-Agent</code> headers so browsers/players can seek directly. Optional <code>quality=best|1080|720|480</code>.</p>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>7. Quickstart &amp; Environment Variables</h2>
+      <pre># Node.js / Bun
+git clone https://github.com/Ayush9942/movie-box-Aperture.git
+cd movie-box-Aperture
+npm install
+npm run dev
+
+# Cloudflare Workers
+npm run deploy:cf
+
+# Docker
+docker build -t movie-box-aperture .
+docker run -d -p 8000:8000 -e ALLOW_NSFW_DEFAULT=false movie-box-aperture</pre>
+      <table>
+        <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>PORT</code></td><td><code>8000</code></td><td>HTTP server port (Node.js)</td></tr>
+          <tr><td><code>BIND_HOST</code></td><td><code>0.0.0.0</code></td><td>Bind address</td></tr>
+          <tr><td><code>ALLOW_NSFW_DEFAULT</code></td><td><code>false</code></td><td>Default NSFW policy when <code>?nsfw=</code> is omitted</td></tr>
+          <tr><td><code>UPSTREAM_HOST</code></td><td><code>movieboxhd.net</code></td><td>Primary upstream host</td></tr>
+          <tr><td><code>UPSTREAM_HOSTS</code></td><td>7 mirrors</td><td>Comma-separated mirror pool for failover</td></tr>
+          <tr><td><code>REQUEST_TIMEOUT_MS</code></td><td><code>8000</code></td><td>Upstream request timeout in milliseconds</td></tr>
+          <tr><td><code>HOME_CACHE_TTL_MS</code></td><td><code>300000</code></td><td>Fresh home cache duration (5 min)</td></tr>
+          <tr><td><code>HOME_STALE_TTL_MS</code></td><td><code>1800000</code></td><td>Stale-while-revalidate window (30 min)</td></tr>
+          <tr><td><code>STREAM_CACHE_TTL_MS</code></td><td><code>30000</code></td><td>Stream resolution cache (30s)</td></tr>
+        </tbody>
+      </table>
     </section>
   </main>
 
