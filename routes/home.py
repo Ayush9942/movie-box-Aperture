@@ -2,9 +2,11 @@ from fastapi import APIRouter, HTTPException, Query
 
 import nsfw
 import upstream
+import web_pages
 from config import ALLOW_NSFW_DEFAULT, DEFAULT_HOST
 
 router = APIRouter(tags=["Home & Discovery"])
+WEB_SOURCE_NOTE = "movieboxhd.net"
 
 
 @router.get("/home")
@@ -35,7 +37,11 @@ async def get_home(
             if items:
                 sections.append({"section": title, "type": op_type, "count": len(items), "items": items})
     filtered = nsfw.filter_sections(sections, include_nsfw=nsfw_enabled)
-    return {"status": "success", "host": host, "nsfw": nsfw_enabled, "sections": filtered}
+    if not filtered:
+        web_items = nsfw.filter_items(await web_pages.fetch_web_route("home"), nsfw_enabled)
+        if web_items:
+            filtered = [{"section": "Featured", "type": "WEB_HOME", "count": len(web_items), "items": web_items}]
+    return {"status": "success", "host": host, "source": WEB_SOURCE_NOTE if not sections else "bff", "nsfw": nsfw_enabled, "sections": filtered}
 
 
 @router.get("/home/all")

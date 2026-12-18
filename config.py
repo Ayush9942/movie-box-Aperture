@@ -16,12 +16,12 @@ ALLOW_NSFW_DEFAULT = os.environ.get("ALLOW_NSFW_DEFAULT", "false").strip().lower
 
 API_BASE = "https://h5-api.aoneroom.com/wefeed-h5api-bff"
 
-DEFAULT_HOST = os.environ.get("UPSTREAM_HOST", "moviebox.ph")
+DEFAULT_HOST = os.environ.get("UPSTREAM_HOST", "movieboxhd.net")
 KNOWN_HOSTS = [
     h.strip()
     for h in os.environ.get(
         "UPSTREAM_HOSTS",
-        "moviebox.ph,movie-box.co,movieboxonline.net,movieboxhd.net,123moviesfree.club,sflix.film,netnaija.film",
+        "movieboxhd.net,moviebox.ph,movie-box.co,movieboxonline.net,123moviesfree.club,sflix.film,netnaija.film",
     ).split(",")
     if h.strip()
 ]

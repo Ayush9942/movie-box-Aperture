@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query
 
 import nsfw
 import upstream
+import web_pages
 from config import (
     ALLOW_NSFW_DEFAULT,
     DEFAULT_HOST,
@@ -105,6 +106,18 @@ async def get_new_releases(
 
 # ── Movies ───────────────────────────────────────────────────────────────────
 
+@router.get("/recently-updated")
+async def get_recently_updated(
+    page: int = 1,
+    per_page: int = 24,
+    nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw"),
+):
+    web_items = await web_pages.fetch_web_route("recently_updated")
+    items = web_items if web_items else await _filter_catalog(TAB_ALL, page, per_page, "NEWEST")
+    filtered = nsfw.filter_items(items, nsfw_enabled)
+    return {"category": "recently-updated", "page": page, "nsfw": nsfw_enabled, "count": len(filtered), "items": filtered}
+
+
 @router.get("/movies")
 async def get_movies(
     page: int = 1,
@@ -113,8 +126,11 @@ async def get_movies(
     genre: str = Query("ALL"),
     nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw"),
 ):
-    items = nsfw.filter_items(await _filter_catalog(TAB_MOVIES, page, per_page, sort, genre), nsfw_enabled)
-    return {"category": "movies", "page": page, "sort": sort, "genre": genre, "nsfw": nsfw_enabled, "count": len(items), "items": items}
+    items = await _filter_catalog(TAB_MOVIES, page, per_page, sort, genre)
+    if not items and page == 1 and genre == "ALL":
+        items = await web_pages.fetch_web_route("movies")
+    filtered = nsfw.filter_items(items, nsfw_enabled)
+    return {"category": "movies", "page": page, "sort": sort, "genre": genre, "nsfw": nsfw_enabled, "count": len(filtered), "items": filtered}
 
 
 @router.get("/movies/popular")
@@ -142,8 +158,11 @@ async def get_tv_series(
     genre: str = Query("ALL"),
     nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw"),
 ):
-    items = nsfw.filter_items(await _filter_catalog(TAB_TV, page, per_page, sort, genre), nsfw_enabled)
-    return {"category": "tv-series", "page": page, "sort": sort, "genre": genre, "nsfw": nsfw_enabled, "count": len(items), "items": items}
+    items = await _filter_catalog(TAB_TV, page, per_page, sort, genre)
+    if not items and page == 1 and genre == "ALL":
+        items = await web_pages.fetch_web_route("tv_series")
+    filtered = nsfw.filter_items(items, nsfw_enabled)
+    return {"category": "tv-series", "page": page, "sort": sort, "genre": genre, "nsfw": nsfw_enabled, "count": len(filtered), "items": filtered}
 
 
 @router.get("/dramas/kdrama")
@@ -174,6 +193,10 @@ async def get_cdramas(nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw
 
 @router.get("/short-tv")
 async def get_short_tv(page: int = 1, per_page: int = 20, nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw")):
+    web_items = await web_pages.fetch_web_route("short_tv") if page == 1 else []
+    if web_items:
+        items = nsfw.filter_items(web_items, nsfw_enabled)
+        return {"category": "short-tv", "page": page, "nsfw": nsfw_enabled, "count": len(items), "items": items}
     data = await upstream.bff_request(
         "/subject/search",
         method="POST",
@@ -234,16 +257,21 @@ async def get_anime_series(
     per_page: int = 24,
     nsfw_enabled: bool = Query(ALLOW_NSFW_DEFAULT, alias="nsfw"),
 ):
+    web_task = web_pages.fetch_web_route("animated_series")
     anim_tv_task = _filter_catalog(TAB_TV, page, per_page, "HOT", genre="Animation")
     search_task = upstream.bff_request(
         "/subject/search",
         method="POST",
         payload={"keyword": "anime", "page": page, "perPage": per_page, "subjectType": 2},
     )
-    anim_tv, search_res = await asyncio.gather(anim_tv_task, search_task, return_exceptions=True)
+    web_items, anim_tv, search_res = await asyncio.gather(web_task, anim_tv_task, search_task, return_exceptions=True)
 
     combined: list[dict] = []
     seen: set[str] = set()
+    for item in (web_items if isinstance(web_items, list) else []):
+        if item["subject_id"] and item["subject_id"] not in seen:
+            seen.add(item["subject_id"])
+            combined.append(item)
     for item in (anim_tv if isinstance(anim_tv, list) else []):
         if item["subject_id"] and item["subject_id"] not in seen:
             seen.add(item["subject_id"])
@@ -325,4 +353,5 @@ async def get_documentaries(page: int = 1, per_page: int = 24, nsfw_enabled: boo
 async def get_live_sports(host: str = DEFAULT_HOST):
     ops = await upstream.get_home_operating_list(host)
     sports = [op for op in ops if op.get("type") == "SPORT_LIVE"]
-    return {"category": "sports", "count": len(sports), "sections": sports}
+    web_sports = await web_pages.fetch_web_route("sports")
+    return {"category": "sports", "count": len(sports) + len(web_sports), "sections": sports, "items": web_sports}
