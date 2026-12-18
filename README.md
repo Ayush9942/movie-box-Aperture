@@ -4,8 +4,8 @@
 
 **All-in-One Entertainment REST API — Movies, TV Shows, Dramas, Anime Series, Live Sports, Music, Documentaries & Direct Streaming**
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Hono](https://img.shields.io/badge/Hono-E36002?style=for-the-badge&logo=hono&logoColor=white)](https://hono.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](Dockerfile)
 [![NSFW Filter](https://img.shields.io/badge/NSFW_Control-Safe_By_Default-111111?style=for-the-badge)](#nsfw--content-safety-control)
 
@@ -65,17 +65,21 @@
 
 ## Quickstart
 
-### 1. Local Python Setup
+### 1. Local Node.js / Bun / Cloudflare Workers Setup
 
 ```bash
 git clone https://github.com/Ayush9942/movie-box-Aperture.git
 cd movie-box-Aperture
-pip install -r requirements.txt
-python main.py
+npm install
+npm run dev
+```
+
+Or deploy to Cloudflare Workers:
+```bash
+npm run deploy:cf
 ```
 
 The server starts on **`http://0.0.0.0:8000`**.
-Open **`http://localhost:8000/docs`** in your browser to test every endpoint interactively.
 
 ### 2. Docker Setup
 

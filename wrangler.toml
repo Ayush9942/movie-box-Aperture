@@ -1,0 +1,8 @@
+name = "movie-box-aperture"
+main = "src/app.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+UPSTREAM_HOST = "movieboxhd.net"
+ALLOW_NSFW_DEFAULT = "false"
